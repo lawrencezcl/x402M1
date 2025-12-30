@@ -1,0 +1,16 @@
+# AgentXchange Move Contracts
+
+[package]
+name = "AgentXchange"
+version = "0.1.0"
+
+[addresses]
+agentxchange = "0x1234567890abcdef1234567890abcdef12345678"
+usdc = "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+
+[dev-addresses]
+agentxchange = "0x123"
+usdc = "0x456"
+
+[dependencies]
+AptosFramework = { git = "https://github.com/aptos-labs/aptos-core.git", subdir = "aptos-move/aptos-framework", rev = "main" }

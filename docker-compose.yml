@@ -1,0 +1,96 @@
+version: "3.9"
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: agentxchange-postgres
+    environment:
+      POSTGRES_DB: agentxchange
+      POSTGRES_USER: agentxchange
+      POSTGRES_PASSWORD: agentxchange_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agentxchange"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - agentxchange-network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: agentxchange-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - agentxchange-network
+
+  # Backend API
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: agentxchange-api
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DATABASE_URL: postgresql://agentxchange:agentxchange_dev_password@postgres:5432/agentxchange
+      REDIS_URL: redis://redis:6379
+      NETWORK: movement-testnet
+      RPC_URL: https://testnet.bardock.movementnetwork.xyz/v1
+      CHAIN_ID: 84532
+      FACILITATOR_URL: http://facilitator:9090
+      USDC_ADDRESS: 0x036CbD53842c5426634e7929541eC2318f3dCF7e
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    command: npm run dev
+    networks:
+      - agentxchange-network
+
+  # x402 Facilitator
+  facilitator:
+    image: agentxchange/x402-facilitator:latest
+    container_name: agentxchange-facilitator
+    environment:
+      FACILITATOR_PORT: 9090
+      SCHEME: evm
+      NETWORK: movement-testnet
+      URL: https://testnet.bardock.movementnetwork.xyz/v1
+      CHAIN_ID: 84532
+      PRIVATE_KEY: 0x0000000000000000000000000000000000000000000000000000000000000001
+      USDC_ADDRESS: 0x036CbD53842c5426634e7929541eC2318f3dCF7e
+    ports:
+      - "9090:9090"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - agentxchange-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  agentxchange-network:
+    driver: bridge

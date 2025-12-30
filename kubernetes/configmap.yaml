@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: agentxchange
+data:
+  NODE_ENV: "production"
+  API_PREFIX: "/api/v1"
+  NETWORK: "movement-testnet"
+  RPC_URL: "https://testnet.bardock.movementnetwork.xyz/v1"
+  CHAIN_ID: "84532"
+  USDC_ADDRESS: "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+  REDIS_HOST: "redis-service"
+  REDIS_PORT: "6379"
+  DATABASE_HOST: "postgres-service"
+  DATABASE_PORT: "5432"
